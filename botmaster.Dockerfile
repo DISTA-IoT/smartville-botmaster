@@ -1,5 +1,13 @@
 FROM ubuntu:focal
 
+# Accept build arguments for Git credentials
+ARG GIT_USERNAME
+ARG GIT_TOKEN
+
+# Set environment variables for Git (optional, if you want to use ENV variables later)
+ENV GIT_USERNAME=${GIT_USERNAME}
+ENV GIT_TOKEN=${GIT_TOKEN}
+
 RUN     apt-get -y update && \
         apt-get -y upgrade
 
@@ -20,10 +28,11 @@ RUN pip3 install scapy confluent_Kafka netifaces psutil tqdm
 
 WORKDIR /app
 
-COPY scripts/. /app/
-
 RUN apt update
 RUN apt install git -y
+
+RUN git clone https://${GIT_USERNAME}:${GIT_TOKEN}@github.com/DISTA-IoT/smartville-botmaster
+
 RUN git clone https://github.com/QwertyJacob/byob
 
 # Set environment variables to avoid regional prompts (noninteractive mode)
